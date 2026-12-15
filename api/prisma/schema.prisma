@@ -1,0 +1,362 @@
+// Modelo de datos del CRM Techworld (documento de ingeniería, sección 4.2).
+// Para crear las tablas en Supabase:  npx prisma migrate dev --name inicial
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ---------- Catálogos (enums) ----------
+
+enum Rol {
+  ADMIN
+  GERENTE
+  VENDEDOR
+  TECNICO
+}
+
+enum LineaServicio {
+  CENTRALES
+  CABLEADO
+  NETWORKING
+  WIFI
+  VIDEOVIGILANCIA
+  INTERNET
+  COMPUTO
+}
+
+enum OrigenProspecto {
+  SITIO_WEB
+  WHATSAPP
+  LLAMADA
+  CORREO
+  REFERIDO
+  VISITA
+  REDES
+}
+
+enum EstadoProspecto {
+  NUEVO
+  CONTACTADO
+  CALIFICADO
+  DESCARTADO
+  CONVERTIDO
+}
+
+enum Etapa {
+  NUEVA
+  CALIFICADA
+  COTIZADO
+  NEGOCIACION
+  GANADA
+  PERDIDA
+}
+
+enum TipoItem {
+  PRODUCTO
+  SERVICIO
+}
+
+enum EstadoCotizacion {
+  BORRADOR
+  ENVIADA
+  ACEPTADA
+  RECHAZADA
+}
+
+enum EstadoProyecto {
+  PLANIFICADO
+  EN_CURSO
+  ENTREGADO
+  CANCELADO
+}
+
+enum Prioridad {
+  BAJA
+  MEDIA
+  ALTA
+}
+
+enum EstadoTicket {
+  ABIERTO
+  EN_PROCESO
+  RESUELTO
+  CERRADO
+}
+
+enum TipoActividad {
+  LLAMADA
+  VISITA
+  CORREO
+  WHATSAPP
+  NOTA
+  TAREA
+}
+
+// ---------- Usuarios ----------
+
+model Usuario {
+  id             Int       @id @default(autoincrement())
+  nombre         String
+  correo         String    @unique
+  hashContrasena String
+  rol            Rol       @default(VENDEDOR)
+  activo         Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  clientes       Cliente[]
+  prospectos     Prospecto[]
+  oportunidades  Oportunidad[]
+  tickets        Ticket[]      @relation("TecnicoTicket")
+  actividades    Actividad[]
+  auditorias     Auditoria[]
+  proyectos      ProyectoTecnico[]
+
+  @@map("usuarios")
+}
+
+// ---------- Clientes y contactos ----------
+
+model Cliente {
+  id            Int       @id @default(autoincrement())
+  razonSocial   String
+  nit           String    @unique
+  sector        String?
+  direccion     String?
+  telefono      String?
+  vendedorId    Int
+  vendedor      Usuario   @relation(fields: [vendedorId], references: [id])
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+
+  contactos     Contacto[]
+  oportunidades Oportunidad[]
+  proyectos     Proyecto[]
+  tickets       Ticket[]
+
+  @@map("clientes")
+}
+
+model Contacto {
+  id        Int      @id @default(autoincrement())
+  clienteId Int
+  cliente   Cliente  @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+  nombre    String
+  cargo     String?
+  correo    String?
+  telefono  String?
+  principal Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@map("contactos")
+}
+
+// ---------- Prospectos ----------
+
+model Prospecto {
+  id              Int             @id @default(autoincrement())
+  nombre          String
+  empresa         String?
+  correo          String?
+  telefono        String?
+  origen          OrigenProspecto
+  servicioInteres LineaServicio?
+  mensaje         String?
+  estado          EstadoProspecto @default(NUEVO)
+  vendedorId      Int?
+  vendedor        Usuario?        @relation(fields: [vendedorId], references: [id])
+  clienteId       Int?            // se llena al convertirlo en cliente
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@map("prospectos")
+}
+
+// ---------- Oportunidades (pipeline) ----------
+
+model EtapaConfig {
+  etapa        Etapa @id
+  orden        Int
+  probabilidad Int   // porcentaje 0-100 para el valor ponderado (RF-17)
+
+  @@map("etapas_config")
+}
+
+model Oportunidad {
+  id             Int           @id @default(autoincrement())
+  titulo         String
+  lineaServicio  LineaServicio
+  montoEstimado  Decimal       @db.Decimal(12, 2)
+  etapa          Etapa         @default(NUEVA)
+  fechaCierre    DateTime?
+  motivoPerdida  String?
+  clienteId      Int
+  cliente        Cliente       @relation(fields: [clienteId], references: [id])
+  vendedorId     Int
+  vendedor       Usuario       @relation(fields: [vendedorId], references: [id])
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  deletedAt      DateTime?
+
+  cotizaciones   Cotizacion[]
+  proyecto       Proyecto?
+
+  @@map("oportunidades")
+}
+
+// ---------- Catálogo y cotizaciones ----------
+
+model Item {
+  id        Int           @id @default(autoincrement())
+  codigo    String        @unique
+  nombre    String
+  tipo      TipoItem
+  linea     LineaServicio
+  marca     String?
+  precio    Decimal       @db.Decimal(12, 2)
+  activo    Boolean       @default(true)
+  createdAt DateTime      @default(now())
+
+  lineas    LineaCotizacion[]
+
+  @@map("items")
+}
+
+model Cotizacion {
+  id            Int              @id @default(autoincrement())
+  numero        String           // ej. COT-2026-0001
+  version       Int              @default(1)
+  estado        EstadoCotizacion @default(BORRADOR)
+  oportunidadId Int
+  oportunidad   Oportunidad      @relation(fields: [oportunidadId], references: [id])
+  subtotal      Decimal          @db.Decimal(12, 2)
+  descuento     Decimal          @db.Decimal(12, 2) @default(0)
+  iva           Decimal          @db.Decimal(12, 2)
+  total         Decimal          @db.Decimal(12, 2)
+  vigenciaDias  Int              @default(15)
+  condiciones   String?
+  pdfUrl        String?          // archivo en Supabase Storage
+  createdAt     DateTime         @default(now())
+
+  lineas        LineaCotizacion[]
+
+  @@unique([numero, version])
+  @@map("cotizaciones")
+}
+
+model LineaCotizacion {
+  id             Int        @id @default(autoincrement())
+  cotizacionId   Int
+  cotizacion     Cotizacion @relation(fields: [cotizacionId], references: [id], onDelete: Cascade)
+  itemId         Int
+  item           Item       @relation(fields: [itemId], references: [id])
+  descripcion    String     // copia del nombre al momento de cotizar
+  cantidad       Int
+  precioUnitario Decimal    @db.Decimal(12, 2)
+  subtotal       Decimal    @db.Decimal(12, 2)
+
+  @@map("lineas_cotizacion")
+}
+
+// ---------- Proyectos de instalación ----------
+
+model Proyecto {
+  id            Int            @id @default(autoincrement())
+  nombre        String
+  estado        EstadoProyecto @default(PLANIFICADO)
+  oportunidadId Int            @unique
+  oportunidad   Oportunidad    @relation(fields: [oportunidadId], references: [id])
+  clienteId     Int
+  cliente       Cliente        @relation(fields: [clienteId], references: [id])
+  fechaInicio   DateTime?
+  fechaFin      DateTime?
+  notas         String?
+  createdAt     DateTime       @default(now())
+
+  tecnicos      ProyectoTecnico[]
+  tickets       Ticket[]
+
+  @@map("proyectos")
+}
+
+model ProyectoTecnico {
+  proyectoId Int
+  proyecto   Proyecto @relation(fields: [proyectoId], references: [id], onDelete: Cascade)
+  usuarioId  Int
+  usuario    Usuario  @relation(fields: [usuarioId], references: [id])
+
+  @@id([proyectoId, usuarioId])
+  @@map("proyecto_tecnicos")
+}
+
+// ---------- Soporte ----------
+
+model Ticket {
+  id          Int          @id @default(autoincrement())
+  asunto      String
+  descripcion String?
+  prioridad   Prioridad    @default(MEDIA)
+  estado      EstadoTicket @default(ABIERTO)
+  clienteId   Int
+  cliente     Cliente      @relation(fields: [clienteId], references: [id])
+  proyectoId  Int?
+  proyecto    Proyecto?    @relation(fields: [proyectoId], references: [id])
+  tecnicoId   Int?
+  tecnico     Usuario?     @relation("TecnicoTicket", fields: [tecnicoId], references: [id])
+  minutos     Int          @default(0) // tiempo invertido (RF-34)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  comentarios ComentarioTicket[]
+
+  @@map("tickets")
+}
+
+model ComentarioTicket {
+  id        Int      @id @default(autoincrement())
+  ticketId  Int
+  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  autor     String
+  texto     String
+  createdAt DateTime @default(now())
+
+  @@map("comentarios_ticket")
+}
+
+// ---------- Actividades y auditoría ----------
+
+model Actividad {
+  id          Int           @id @default(autoincrement())
+  tipo        TipoActividad
+  fecha       DateTime
+  notas       String?
+  completada  Boolean       @default(false)
+  usuarioId   Int
+  usuario     Usuario       @relation(fields: [usuarioId], references: [id])
+  entidadTipo String        // "cliente" | "prospecto" | "oportunidad"
+  entidadId   Int
+  createdAt   DateTime      @default(now())
+
+  @@index([entidadTipo, entidadId])
+  @@map("actividades")
+}
+
+model Auditoria {
+  id        Int      @id @default(autoincrement())
+  usuarioId Int?
+  usuario   Usuario? @relation(fields: [usuarioId], references: [id])
+  accion    String
+  entidad   String
+  entidadId Int
+  cambios   Json?
+  createdAt DateTime @default(now())
+
+  @@map("auditoria")
+}
