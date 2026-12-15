@@ -14,6 +14,15 @@ export class UsuariosService {
     return this.prisma.usuario.findMany({ select: CAMPOS_PUBLICOS, orderBy: { nombre: 'asc' } });
   }
 
+  // Usuarios activos que pueden tener clientes asignados
+  vendedores() {
+    return this.prisma.usuario.findMany({
+      where: { activo: true, rol: { in: ['ADMIN', 'GERENTE', 'VENDEDOR'] } },
+      select: { id: true, nombre: true, rol: true },
+      orderBy: { nombre: 'asc' },
+    });
+  }
+
   async crear(dto: CrearUsuarioDto, autorId: number) {
     const correo = dto.correo.trim().toLowerCase();
     const existe = await this.prisma.usuario.findUnique({ where: { correo } });

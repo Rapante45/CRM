@@ -15,6 +15,13 @@ export class UsuariosController {
     return this.usuarios.listar();
   }
 
+  // GET /api/usuarios/vendedores  →  para asignar clientes (gerencia también lo necesita)
+  @Roles('ADMIN', 'GERENTE')
+  @Get('vendedores')
+  vendedores() {
+    return this.usuarios.vendedores();
+  }
+
   @Post()
   crear(@Body() dto: CrearUsuarioDto, @UsuarioActual() yo: UsuarioToken) {
     return this.usuarios.crear(dto, yo.sub);

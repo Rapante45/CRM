@@ -102,8 +102,16 @@ Todas las rutas exigen sesión (`Authorization: Bearer <token>`), salvo las marc
 | GET | `/api/usuarios` | Admin | Lista de usuarios |
 | POST | `/api/usuarios` | Admin | Crea un usuario |
 | PATCH | `/api/usuarios/:id` | Admin | Cambia nombre, rol, contraseña o activo |
-| GET | `/api/clientes?buscar=` | Admin, gerente, vendedor | Lista de clientes |
-| GET | `/api/clientes/:id` | Admin, gerente, vendedor | Ficha de un cliente |
+| GET | `/api/usuarios/vendedores` | Admin, gerente | Usuarios a los que se pueden asignar clientes |
+| GET | `/api/clientes?buscar=&vendedorId=&sector=` | Admin, gerente, vendedor* | Lista de clientes |
+| GET | `/api/clientes/:id` | Admin, gerente, vendedor* | Ficha 360° del cliente |
+| POST | `/api/clientes` | Admin, gerente, vendedor | Crea un cliente (con contacto principal opcional) |
+| PATCH | `/api/clientes/:id` | Admin, gerente, vendedor* | Edita un cliente |
+| DELETE | `/api/clientes/:id` | Admin, gerente | Borrado lógico (conserva el historial) |
+| POST / PATCH / DELETE | `/api/clientes/:id/contactos[/:contactoId]` | Admin, gerente, vendedor* | Contactos del cliente |
+| POST | `/api/clientes/:id/actividades` | Admin, gerente, vendedor* | Registra una llamada, WhatsApp, visita o nota |
+
+\* El vendedor solo ve y modifica **sus** clientes; gerente y administrador ven todos.
 
 ## Roles y permisos
 
@@ -131,7 +139,13 @@ Los permisos se definen en dos lugares que deben coincidir: `@Roles(...)` en cad
 - [x] Bitácora de auditoría de inicios de sesión y cambios de usuarios (RF-40)
 - [x] Pantallas de login, inicio, clientes y usuarios con el diseño Opción 2
 
+**Sprint 2 · Clientes**
+- [x] Alta y edición de clientes con validación del NIT guatemalteco (RF-05)
+- [x] Varios contactos por empresa, con un contacto principal (RF-06)
+- [x] Búsqueda por nombre, NIT o contacto y filtro por vendedor (RF-07)
+- [x] Ficha 360° con historial de seguimiento (RF-08, RF-35)
+- [x] Cada vendedor ve solo sus clientes; borrado lógico solo para gerencia
+
 **Siguiente (resto del incremento 1)**
-- [ ] Alta, edición y ficha 360° de clientes y contactos (RF-05 a RF-08)
 - [ ] Prospectos y endpoint público para el formulario del sitio web (RF-09 a RF-13)
 - [ ] Recuperación de contraseña por correo (RF-02)

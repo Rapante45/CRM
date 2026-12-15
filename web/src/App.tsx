@@ -2,17 +2,27 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { RutaProtegida } from './auth/RutaProtegida';
 import { Layout } from './components/Layout';
 import { MODULOS } from './modulos';
-import { Clientes } from './pages/Clientes';
+import { FichaCliente } from './pages/clientes/FichaCliente';
+import { FormCliente } from './pages/clientes/FormCliente';
+import { ListaClientes } from './pages/clientes/ListaClientes';
 import { EnConstruccion } from './pages/EnConstruccion';
 import { Inicio } from './pages/Inicio';
 import { Login } from './pages/Login';
 import { Usuarios } from './pages/Usuarios';
 
+// Pantalla principal de cada módulo construido
 const PANTALLAS: Record<string, React.ComponentType> = {
   '/': Inicio,
-  '/clientes': Clientes,
+  '/clientes': ListaClientes,
   '/usuarios': Usuarios,
 };
+
+// Pantallas internas de un módulo (heredan los roles del módulo)
+const SUBRUTAS: { modulo: string; ruta: string; Pantalla: React.ComponentType }[] = [
+  { modulo: '/clientes', ruta: '/clientes/nuevo', Pantalla: FormCliente },
+  { modulo: '/clientes', ruta: '/clientes/:id', Pantalla: FichaCliente },
+  { modulo: '/clientes', ruta: '/clientes/:id/editar', Pantalla: FormCliente },
+];
 
 export default function App() {
   return (
@@ -39,6 +49,17 @@ export default function App() {
             />
           );
         })}
+        {SUBRUTAS.map(({ modulo, ruta, Pantalla }) => (
+          <Route
+            key={ruta}
+            path={ruta}
+            element={
+              <RutaProtegida roles={MODULOS.find((m) => m.ruta === modulo)!.roles}>
+                <Pantalla />
+              </RutaProtegida>
+            }
+          />
+        ))}
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
