@@ -48,6 +48,12 @@ Copia el archivo `.env.example` y renómbralo como `.env` (dentro de `api/`). Á
 
 > ⚠️ El archivo `.env` tiene tu contraseña. Ya está en `.gitignore`, así que no se sube a GitHub. No lo compartas.
 
+En el mismo `.env` llena también:
+
+- `JWT_SECRET`: una clave larga y aleatoria para firmar las sesiones. Genérala con:
+  `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`
+- `ADMIN_NOMBRE`, `ADMIN_CORREO` y `ADMIN_CONTRASENA`: tu primer usuario administrador.
+
 ### 3. Crear las tablas en Supabase
 
 ```bash
@@ -55,7 +61,7 @@ npx prisma migrate dev --name inicial
 npm run db:seed
 ```
 
-El primer comando crea todas las tablas y el segundo carga las etapas del pipeline y un catálogo de ejemplo. Puedes verlas en Supabase → **Table Editor**, o con `npm run prisma:studio`.
+El primer comando crea todas las tablas. El segundo crea el **usuario administrador** y carga las etapas del pipeline y un catálogo de ejemplo; se puede correr varias veces sin duplicar nada. Puedes ver los datos en Supabase → **Table Editor**, o con `npm run prisma:studio`.
 
 ### 4. Encender la API
 
@@ -73,7 +79,7 @@ npm install
 npm run dev
 ```
 
-Abre http://localhost:5173. Deben aparecer las tres capas en **Conectado**.
+Abre http://localhost:5173 e inicia sesión con el correo y la contraseña de administrador del `.env`. Desde **Usuarios** puedes crear las cuentas de los demás.
 
 ## Comandos útiles
 
@@ -86,11 +92,29 @@ Abre http://localhost:5173. Deben aparecer las tres capas en **Conectado**.
 
 ## Endpoints disponibles
 
-| Método | Ruta | Descripción |
-|---|---|---|
-| GET | `/api/salud` | Estado de la API y de la base de datos |
-| GET | `/api/clientes?buscar=` | Lista de clientes |
-| GET | `/api/clientes/:id` | Ficha de un cliente |
+Todas las rutas exigen sesión (`Authorization: Bearer <token>`), salvo las marcadas como públicas.
+
+| Método | Ruta | Quién puede | Descripción |
+|---|---|---|---|
+| GET | `/api/salud` | Pública | Estado de la API y de la base de datos |
+| POST | `/api/auth/login` | Pública | Inicia sesión: `{ correo, contrasena }` → `{ token, usuario }` |
+| GET | `/api/auth/yo` | Cualquier usuario | Datos de la sesión actual |
+| GET | `/api/usuarios` | Admin | Lista de usuarios |
+| POST | `/api/usuarios` | Admin | Crea un usuario |
+| PATCH | `/api/usuarios/:id` | Admin | Cambia nombre, rol, contraseña o activo |
+| GET | `/api/clientes?buscar=` | Admin, gerente, vendedor | Lista de clientes |
+| GET | `/api/clientes/:id` | Admin, gerente, vendedor | Ficha de un cliente |
+
+## Roles y permisos
+
+| Rol | Ve |
+|---|---|
+| Administrador | Todo, incluida la gestión de usuarios |
+| Gerente | Todos los módulos comerciales, operación y reportes |
+| Vendedor | Prospectos, clientes, oportunidades, cotizaciones, proyectos y tickets |
+| Técnico | Proyectos y tickets |
+
+Los permisos se definen en dos lugares que deben coincidir: `@Roles(...)` en cada controlador de la API (la regla real) y `web/src/modulos.ts` (qué pestañas se muestran).
 
 ## Forma de trabajo
 
@@ -98,10 +122,16 @@ Abre http://localhost:5173. Deben aparecer las tres capas en **Conectado**.
 - Commits con prefijo: `feat:`, `fix:`, `docs:`.
 - Sprints de 2 semanas con un tablero en GitHub Projects (sección 2.5 del documento de ingeniería).
 
-## Próximos pasos (Sprint 1)
+## Avance
 
-- [ ] Autenticación: login con JWT y roles (admin, gerente, vendedor, técnico)
-- [ ] Tailwind CSS + componentes en `web/`
-- [ ] Pantallas de login, inicio y clientes según el prototipo aprobado
-- [ ] CRUD completo de clientes y contactos
-- [ ] Prospectos y endpoint público para el formulario del sitio web
+**Sprint 1 · Inicio de sesión y roles**
+- [x] Login con JWT, contraseñas cifradas con bcrypt y sesión de 8 horas (RF-01, RNF-03)
+- [x] Permisos por rol validados en el servidor (RF-04, RNF-04)
+- [x] Gestión de usuarios para el administrador (RF-03)
+- [x] Bitácora de auditoría de inicios de sesión y cambios de usuarios (RF-40)
+- [x] Pantallas de login, inicio, clientes y usuarios con el diseño Opción 2
+
+**Siguiente (resto del incremento 1)**
+- [ ] Alta, edición y ficha 360° de clientes y contactos (RF-05 a RF-08)
+- [ ] Prospectos y endpoint público para el formulario del sitio web (RF-09 a RF-13)
+- [ ] Recuperación de contraseña por correo (RF-02)

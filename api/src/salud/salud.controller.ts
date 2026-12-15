@@ -1,7 +1,9 @@
 import { Controller, Get } from '@nestjs/common';
+import { Publico } from '../auth/decoradores';
 import { PrismaService } from '../prisma/prisma.service';
 
 // GET /api/salud  →  comprueba que la API responde y que llega a Supabase
+@Publico()
 @Controller('salud')
 export class SaludController {
   constructor(private readonly prisma: PrismaService) {}

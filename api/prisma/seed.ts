@@ -1,10 +1,34 @@
-// Datos iniciales: etapas del pipeline y un catálogo de ejemplo.
-// Ejecutar con:  npm run db:seed
+// Datos iniciales: primer administrador, etapas del pipeline y un catálogo de ejemplo.
+// Ejecutar con:  npm run db:seed   (se puede correr varias veces sin duplicar datos)
+import 'dotenv/config';
 import { PrismaClient, Etapa, LineaServicio, TipoItem } from '@prisma/client';
+import * as bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
 async function main() {
+  // Primer administrador (datos en el .env: ADMIN_NOMBRE, ADMIN_CORREO, ADMIN_CONTRASENA)
+  const correo = process.env.ADMIN_CORREO?.trim().toLowerCase();
+  const contrasena = process.env.ADMIN_CONTRASENA;
+  if (correo && contrasena) {
+    const existe = await prisma.usuario.findUnique({ where: { correo } });
+    if (existe) {
+      console.log(`El administrador ${correo} ya existe (no se modificó).`);
+    } else {
+      await prisma.usuario.create({
+        data: {
+          nombre: process.env.ADMIN_NOMBRE ?? 'Administrador',
+          correo,
+          rol: 'ADMIN',
+          hashContrasena: await bcrypt.hash(contrasena, 10),
+        },
+      });
+      console.log(`Administrador creado: ${correo}`);
+    }
+  } else {
+    console.log('Sin ADMIN_CORREO / ADMIN_CONTRASENA en el .env: no se creó administrador.');
+  }
+
   const etapas: { etapa: Etapa; orden: number; probabilidad: number }[] = [
     { etapa: 'NUEVA', orden: 1, probabilidad: 10 },
     { etapa: 'CALIFICADA', orden: 2, probabilidad: 25 },
