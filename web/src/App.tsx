@@ -6,6 +6,8 @@ import { FichaCliente } from './pages/clientes/FichaCliente';
 import { FormCliente } from './pages/clientes/FormCliente';
 import { ListaClientes } from './pages/clientes/ListaClientes';
 import { EnConstruccion } from './pages/EnConstruccion';
+import { FichaProspecto } from './pages/prospectos/FichaProspecto';
+import { ListaProspectos } from './pages/prospectos/ListaProspectos';
 import { Inicio } from './pages/Inicio';
 import { Login } from './pages/Login';
 import { Usuarios } from './pages/Usuarios';
@@ -13,12 +15,14 @@ import { Usuarios } from './pages/Usuarios';
 // Pantalla principal de cada módulo construido
 const PANTALLAS: Record<string, React.ComponentType> = {
   '/': Inicio,
+  '/prospectos': ListaProspectos,
   '/clientes': ListaClientes,
   '/usuarios': Usuarios,
 };
 
 // Pantallas internas de un módulo (heredan los roles del módulo)
 const SUBRUTAS: { modulo: string; ruta: string; Pantalla: React.ComponentType }[] = [
+  { modulo: '/prospectos', ruta: '/prospectos/:id', Pantalla: FichaProspecto },
   { modulo: '/clientes', ruta: '/clientes/nuevo', Pantalla: FormCliente },
   { modulo: '/clientes', ruta: '/clientes/:id', Pantalla: FichaCliente },
   { modulo: '/clientes', ruta: '/clientes/:id/editar', Pantalla: FormCliente },

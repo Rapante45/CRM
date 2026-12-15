@@ -11,8 +11,14 @@ async function bootstrap() {
   // Valida los datos que llegan (DTOs) y descarta campos que no se esperan
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
 
-  // Permite que el frontend (Vite, puerto 5173) llame a la API
-  app.enableCors({ origin: process.env.WEB_URL ?? 'http://localhost:5173' });
+  // Sitios que pueden llamar a la API: el CRM (WEB_URL) y el sitio web de Techworld (CORS_SITIOS)
+  const origenes = [process.env.WEB_URL ?? 'http://localhost:5173', ...(process.env.CORS_SITIOS ?? '').split(',')]
+    .map((o) => o.trim())
+    .filter(Boolean);
+  app.enableCors({ origin: origenes });
+
+  // Detrás de un proxy (Railway, Render) la IP real viene en X-Forwarded-For
+  app.getHttpAdapter().getInstance().set('trust proxy', 1);
 
   const port = Number(process.env.PORT ?? 3000);
   await app.listen(port);

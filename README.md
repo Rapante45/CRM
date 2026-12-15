@@ -111,7 +111,20 @@ Todas las rutas exigen sesión (`Authorization: Bearer <token>`), salvo las marc
 | POST / PATCH / DELETE | `/api/clientes/:id/contactos[/:contactoId]` | Admin, gerente, vendedor* | Contactos del cliente |
 | POST | `/api/clientes/:id/actividades` | Admin, gerente, vendedor* | Registra una llamada, WhatsApp, visita o nota |
 
+| GET | `/api/prospectos?estado=ABIERTOS&buscar=&vendedorId=` | Admin, gerente, vendedor** | Bandeja de prospectos con conteo por estado |
+| GET | `/api/prospectos/:id` | Admin, gerente, vendedor** | Ficha del prospecto con historial |
+| POST | `/api/prospectos` | Admin, gerente, vendedor | Registra un prospecto (WhatsApp, llamada, referido…) |
+| PATCH | `/api/prospectos/:id` | Admin, gerente, vendedor** | Califica (estado), edita o reasigna (solo gerencia) |
+| POST | `/api/prospectos/:id/actividades` | Admin, gerente, vendedor** | Registra seguimiento |
+| POST | `/api/prospectos/:id/convertir` | Admin, gerente, vendedor** | Lo convierte en cliente (nuevo o existente) y abre una oportunidad |
+| POST | `/api/public/prospectos` | Pública | Formulario "Solicitar info" del sitio web |
+
 \* El vendedor solo ve y modifica **sus** clientes; gerente y administrador ven todos.
+\*\* El vendedor ve sus prospectos y los que aún no tienen dueño (al atender uno sin dueño, se lo queda).
+
+## Sitio web
+
+La carpeta `integracion-sitio/` tiene el script que conecta el formulario de techworldgt.com con el CRM, una página de prueba y las instrucciones (`integracion-sitio/README.md`).
 
 ## Roles y permisos
 
@@ -146,6 +159,12 @@ Los permisos se definen en dos lugares que deben coincidir: `@Roles(...)` en cad
 - [x] Ficha 360° con historial de seguimiento (RF-08, RF-35)
 - [x] Cada vendedor ve solo sus clientes; borrado lógico solo para gerencia
 
-**Siguiente (resto del incremento 1)**
-- [ ] Prospectos y endpoint público para el formulario del sitio web (RF-09 a RF-13)
-- [ ] Recuperación de contraseña por correo (RF-02)
+**Sprint 3 · Prospectos**
+- [x] Formulario del sitio web crea prospectos, con campo trampa y límite por IP (RF-09)
+- [x] Registro manual de prospectos por WhatsApp, llamada, referido, etc. (RF-10)
+- [x] Asignación automática al vendedor con menos carga y reasignación por gerencia (RF-11)
+- [x] Calificación por estados y seguimiento (RF-12)
+- [x] Conversión a cliente nuevo o existente, con oportunidad y traspaso del historial (RF-13)
+
+**Pendiente del incremento 1**
+- [ ] Recuperación de contraseña por correo (RF-02); requiere configurar el correo SMTP de Techworld

@@ -15,7 +15,7 @@ const COMERCIAL: Rol[] = ['ADMIN', 'GERENTE', 'VENDEDOR'];
 
 export const MODULOS: Modulo[] = [
   { ruta: '/', nombre: 'Inicio', roles: TODOS, listo: true },
-  { ruta: '/prospectos', nombre: 'Prospectos', roles: COMERCIAL, listo: false, incremento: 'Incremento 1' },
+  { ruta: '/prospectos', nombre: 'Prospectos', roles: COMERCIAL, listo: true },
   { ruta: '/clientes', nombre: 'Clientes', roles: COMERCIAL, listo: true },
   { ruta: '/oportunidades', nombre: 'Oportunidades', roles: COMERCIAL, listo: false, incremento: 'Incremento 2' },
   { ruta: '/tickets', nombre: 'Tickets', roles: TODOS, listo: false, incremento: 'Incremento 2' },

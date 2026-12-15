@@ -1,5 +1,6 @@
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
+import { aJson } from '../comun/json';
 import { PrismaService } from '../prisma/prisma.service';
 import { ActualizarUsuarioDto, CrearUsuarioDto } from './dto/usuario.dto';
 
@@ -56,6 +57,6 @@ export class UsuariosService {
   }
 
   private auditar(usuarioId: number, accion: string, entidadId: number, cambios: object) {
-    return this.prisma.auditoria.create({ data: { usuarioId, accion, entidad: 'usuario', entidadId, cambios } });
+    return this.prisma.auditoria.create({ data: { usuarioId, accion, entidad: 'usuario', entidadId, cambios: aJson(cambios) } });
   }
 }

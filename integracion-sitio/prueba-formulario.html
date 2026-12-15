@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Prueba · formulario de Techworld → CRM</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0b1220; color: #e6edf5; max-width: 560px; margin: 40px auto; padding: 0 20px; }
+    a.servicio { display: inline-block; margin: 4px 6px 4px 0; padding: 8px 12px; border: 1px solid #2a3b57; border-radius: 6px; color: #7cc4f5; text-decoration: none; }
+    form { display: flex; flex-direction: column; gap: 10px; margin-top: 24px; }
+    input, textarea { padding: 10px; border-radius: 6px; border: 1px solid #2a3b57; background: #111c30; color: #fff; font: inherit; }
+    button { padding: 12px; border: 0; border-radius: 6px; background: #2a74b8; color: #fff; font-weight: 700; cursor: pointer; }
+    .trampa { position: absolute; left: -9999px; }
+  </style>
+</head>
+<body>
+  <h1>Prueba del formulario</h1>
+  <p>Simula el sitio de Techworld. Elige un servicio, llena el formulario y revisa la bandeja de Prospectos del CRM.</p>
+
+  <div data-nombre-servicio="centrales telefónicas"><a class="servicio" href="#contacto" data-servicio="CENTRALES">Centrales · Solicitar info</a></div>
+  <div data-nombre-servicio="videovigilancia"><a class="servicio" href="#contacto" data-servicio="VIDEOVIGILANCIA">Videovigilancia · Solicitar info</a></div>
+  <div data-nombre-servicio="soluciones WiFi"><a class="servicio" href="#contacto" data-servicio="WIFI">WiFi · Solicitar info</a></div>
+
+  <form id="contactForm">
+    <input id="company" class="trampa" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <input id="nombre" placeholder="Nombre" required />
+    <input id="correo" type="email" placeholder="Correo" required />
+    <input id="telefono" placeholder="Teléfono" required />
+    <textarea id="mensaje" rows="4" placeholder="Mensaje"></textarea>
+    <button type="submit">Enviar</button>
+    <p id="formMsg"></p>
+  </form>
+
+  <script>
+    // Simula el mensaje que muestra el sitio real
+    document.getElementById('contactForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.getElementById('formMsg').textContent = '¡Listo! Revisa la bandeja de Prospectos del CRM ✅';
+      setTimeout(() => e.target.reset(), 100);
+    });
+  </script>
+  <script type="module" src="./crm-prospectos.js"></script>
+</body>
+</html>

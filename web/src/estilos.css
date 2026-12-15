@@ -172,3 +172,27 @@ input.invalido { border-color: var(--rojo); background: #fff5f5; }
   .formulario .doble { grid-column: auto; }
   .dos-columnas { grid-template-columns: 1fr; }
 }
+
+/* ---------- Prospectos (sprint 3) ---------- */
+.pestanas-estado { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--linea); }
+.pestanas-estado button { height: 40px; padding: 0 14px; border: 0; border-bottom: 3px solid transparent; background: none; font: inherit; font-size: 14px; font-weight: 700; color: var(--tenue); cursor: pointer; }
+.pestanas-estado button .mono { font-size: 12px; margin-left: 4px; padding: 1px 6px; border-radius: 2px; background: #e3e8ee; }
+.pestanas-estado button.activa { color: var(--tinta); border-bottom-color: var(--naranja); }
+.pestanas-estado button.activa .mono { background: var(--marino); color: #fff; }
+.chip.web { background: #fff1e6; color: var(--naranja); }
+.chip.estado-nuevo { background: #e0ecf8; color: var(--marino); }
+.chip.estado-contactado { background: #fff4d6; color: #8a5a00; }
+.chip.estado-calificado { background: #e8e2fb; color: #5b3fb3; }
+.chip.estado-convertido { background: #dcf3e6; color: var(--verde); }
+.chip.estado-descartado { background: #eceff3; color: var(--tenue); text-decoration: line-through; }
+.sin-asignar { font-size: 13px; font-weight: 700; color: var(--naranja); }
+.mensaje { margin: 0; padding: 12px 14px; border-left: 3px solid var(--naranja); background: #fbf7f3; border-radius: 0 4px 4px 0; }
+.mensaje p { margin: 6px 0 0; font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
+.datos select { height: 34px; font-size: 13px; }
+.formulario.resaltada { border: 2px solid var(--naranja); }
+.opciones-cliente { display: flex; flex-direction: column; gap: 6px; }
+.opcion { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--linea); border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: 500 !important; flex-direction: row !important; }
+.opcion.activa { border-color: var(--naranja); background: #fff7f2; }
+.opcion input, .casilla input { width: 18px; height: 18px; accent-color: var(--naranja); }
+.casilla { display: flex !important; flex-direction: row !important; align-items: center; gap: 10px; font-weight: 600 !important; font-size: 14px !important; }
+.monto { max-width: 240px; }

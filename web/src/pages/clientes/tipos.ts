@@ -18,13 +18,8 @@ export interface ClienteFila {
   _count: { oportunidades: number };
 }
 
-export interface Actividad {
-  id: number;
-  tipo: string;
-  notas: string | null;
-  fecha: string;
-  usuario: { nombre: string };
-}
+import type { Actividad } from '../../components/Historial';
+export type { Actividad };
 
 export interface ClienteFicha {
   id: number;

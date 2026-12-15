@@ -4,7 +4,7 @@ const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api';
 export const CLAVE_TOKEN = 'crm_token';
 
 export class ErrorApi extends Error {
-  constructor(public estado: number, mensaje: string) {
+  constructor(public estado: number, mensaje: string, public datos: Record<string, unknown> = {}) {
     super(mensaje);
   }
 }
@@ -28,7 +28,7 @@ export async function api<T>(ruta: string, opciones: RequestInit = {}): Promise<
   if (!res.ok) {
     const cuerpo = await res.json().catch(() => ({}));
     const mensaje = Array.isArray(cuerpo.message) ? cuerpo.message.join('. ') : cuerpo.message;
-    throw new ErrorApi(res.status, mensaje ?? `Error ${res.status}`);
+    throw new ErrorApi(res.status, mensaje ?? `Error ${res.status}`, cuerpo);
   }
   return res.json() as Promise<T>;
 }

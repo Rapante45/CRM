@@ -2,11 +2,11 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../api';
 import { useAuth } from '../../auth/AuthContext';
-import { etiqueta, fecha, fechaHora, quetzales } from '../../utils';
-import type { Actividad, ClienteFicha, Contacto } from './tipos';
+import { etiqueta, fecha, quetzales } from '../../utils';
+import { Historial } from '../../components/Historial';
+import type { ClienteFicha, Contacto } from './tipos';
 
 const CONTACTO_VACIO = { nombre: '', cargo: '', correo: '', telefono: '' };
-const TIPOS = ['LLAMADA', 'WHATSAPP', 'CORREO', 'VISITA', 'NOTA'];
 
 // Ficha 360°: datos, contactos, historial y todo lo relacionado con el cliente (RF-08)
 export function FichaCliente() {
@@ -86,7 +86,7 @@ export function FichaCliente() {
           </section>
           <Contactos clienteId={c.id} contactos={c.contactos} alCambiar={cargar} />
         </div>
-        <Historial clienteId={c.id} actividades={c.actividades} alCambiar={cargar} />
+        <Historial endpoint={`/clientes/${c.id}/actividades`} actividades={c.actividades} alCambiar={cargar} />
       </div>
 
       <Seccion titulo="OPORTUNIDADES" vacio="Sin oportunidades. El pipeline se habilita en el incremento 2.">
@@ -207,67 +207,6 @@ function Contactos({ clienteId, contactos, alCambiar }: { clienteId: number; con
           </li>
         ))}
       </ul>
-    </section>
-  );
-}
-
-// ---------- Historial de seguimiento ----------
-
-function Historial({ clienteId, actividades, alCambiar }: { clienteId: number; actividades: Actividad[]; alCambiar: () => void }) {
-  const [tipo, setTipo] = useState('LLAMADA');
-  const [notas, setNotas] = useState('');
-  const [error, setError] = useState('');
-  const [guardando, setGuardando] = useState(false);
-
-  const registrar = async (e: FormEvent) => {
-    e.preventDefault();
-    setError('');
-    setGuardando(true);
-    try {
-      await api(`/clientes/${clienteId}/actividades`, { method: 'POST', body: JSON.stringify({ tipo, notas }) });
-      setNotas('');
-      alCambiar();
-    } catch (err) {
-      setError((err as Error).message);
-    } finally {
-      setGuardando(false);
-    }
-  };
-
-  return (
-    <section className="caja">
-      <span className="lbl">// HISTORIAL DE SEGUIMIENTO</span>
-      <form className="registro" onSubmit={registrar}>
-        <div className="tipos" role="group" aria-label="Tipo de actividad">
-          {TIPOS.map((t) => (
-            <button key={t} type="button" className={t === tipo ? 'tipo activo' : 'tipo'} onClick={() => setTipo(t)} aria-pressed={t === tipo}>
-              {etiqueta(t)}
-            </button>
-          ))}
-        </div>
-        <label className="sr" htmlFor="notas">Notas</label>
-        <textarea id="notas" rows={3} value={notas} onChange={(e) => setNotas(e.target.value)} placeholder="¿Qué se habló o qué se acordó?" required minLength={2} />
-        {error && <p className="error">{error}</p>}
-        <button className="btn btn-principal pequeno" type="submit" disabled={guardando || notas.trim().length < 2}>
-          {guardando ? 'Guardando…' : 'Registrar'}
-        </button>
-      </form>
-
-      {actividades.length === 0 ? (
-        <p className="tenue pequeno">Sin actividades. Registra aquí cada llamada, mensaje o visita para no perder el hilo.</p>
-      ) : (
-        <ol className="linea-tiempo">
-          {actividades.map((a) => (
-            <li key={a.id}>
-              <div className="lt-cabecera">
-                <span className="chip">{etiqueta(a.tipo)}</span>
-                <span className="mono pequeno tenue">{fechaHora(a.fecha)} · {a.usuario.nombre}</span>
-              </div>
-              <p>{a.notas}</p>
-            </li>
-          ))}
-        </ol>
-      )}
     </section>
   );
 }

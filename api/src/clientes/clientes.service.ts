@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException }
 import { Prisma } from '@prisma/client';
 import { formatearNit } from '../comun/nit';
 import { UsuarioToken } from '../auth/roles';
+import { aJson } from '../comun/json';
 import { PrismaService } from '../prisma/prisma.service';
 import {
   ActualizarClienteDto,
@@ -225,7 +226,7 @@ export class ClientesService {
 
   private auditar(usuarioId: number, accion: string, entidadId: number, cambios: object) {
     return this.prisma.auditoria.create({
-      data: { usuarioId, accion, entidad: 'cliente', entidadId, cambios: cambios as Prisma.InputJsonValue },
+      data: { usuarioId, accion, entidad: 'cliente', entidadId, cambios: aJson(cambios) },
     });
   }
 }
